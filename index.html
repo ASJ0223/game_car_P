@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전략기획실 24시: 위기의 K-Motors 프로젝트</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --accent-blue: #38bdf8;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-emerald: #10b981;
+            --accent-purple: #a855f7;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #475569;
+            --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); font-family: var(--font-family); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* Top Header Navigation */
+        .app-header { background-color: rgba(30, 41, 59, 0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border-color); padding: 0.75rem 1.5rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .brand-logo { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 1.1rem; color: var(--accent-blue); }
+        .header-controls { display: flex; gap: 0.5rem; align-items: center; }
+
+        /* Buttons */
+        .btn { padding: 0.5rem 0.9rem; border-radius: 0.5rem; border: 1px solid transparent; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 0.4rem; background-color: var(--bg-card); color: var(--text-primary); }
+        .btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+        .btn-primary { background-color: var(--accent-blue); color: #0f172a; }
+        .btn-amber { background-color: var(--accent-amber); color: #0f172a; }
+        .btn-emerald { background-color: var(--accent-emerald); color: #0f172a; }
+        .btn-outline { border-color: var(--border-color); background-color: transparent; }
+        .btn-sm { padding: 0.25rem 0.6rem; font-size: 0.775rem; }
+
+        /* Layout */
+        .main-content { flex: 1; padding: 1.25rem; max-width: 1280px; width: 100%; margin: 0 auto; }
+        .screen { display: none; animation: fadeIn 0.3s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Cards & Grid */
+        .card { background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1.25rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; }
+        .card-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary); }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+
+        /* Beginner Scaffolding Tooltip / Glossary */
+        .glossary-box { background: rgba(56, 189, 248, 0.1); border: 1px solid var(--accent-blue); border-radius: 0.5rem; padding: 0.75rem; margin-bottom: 1rem; font-size: 0.85rem; }
+        .glossary-title { color: var(--accent-blue); font-weight: 700; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.3rem; }
+
+        /* KPI Badges */
+        .kpi-container { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0; }
+        .kpi-badge { background-color: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-blue); border-radius: 0.5rem; padding: 0.75rem 1rem; flex: 1; min-width: 220px; }
+        .kpi-badge.alert { border-left-color: var(--accent-red); }
+        .kpi-label { font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 600; margin-bottom: 0.25rem; }
+        .kpi-value { font-size: 1.3rem; font-weight: 800; color: var(--text-primary); }
+        .kpi-sub { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* Form Controls */
+        .form-group { margin-bottom: 1rem; }
+        .form-label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-secondary); }
+        .form-control, select, textarea { width: 100%; padding: 0.6rem 0.8rem; background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 0.5rem; color: var(--text-primary); font-family: inherit; font-size: 0.9rem; }
+        .form-control:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-blue); }
+        textarea { resize: vertical; min-height: 80px; }
+        .radio-group { display: flex; gap: 1rem; margin-top: 0.5rem; }
+        .radio-label { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; font-size: 0.9rem; }
+
+        /* Constraint Banner */
+        .constraint-banner { background: linear-gradient(90deg, rgba(239, 68, 68, 0.15), rgba(245, 158, 11, 0.15)); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 0.5rem; padding: 0.75rem 1rem; margin-bottom: 1.25rem; }
+        .constraint-title { color: var(--accent-amber); font-weight: 700; font-size: 0.875rem; }
+        .constraint-list { font-size: 0.825rem; color: var(--text-secondary); padding-left: 1.2rem; }
+
+        /* Event Box */
+        .sudden-event-card { background-color: rgba(245, 158, 11, 0.1); border: 2px dashed var(--accent-amber); border-radius: 0.75rem; padding: 1rem; margin-bottom: 1.25rem; }
+        .event-badge { display: inline-block; background-color: var(--accent-amber); color: #000; font-weight: 800; font-size: 0.7rem; padding: 0.1rem 0.4rem; border-radius: 0.25rem; }
+
+        /* Drawer */
+        .drawer-overlay { position: fixed; inset: 0; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(3px); z-index: 200; display: none; }
+        .drawer-overlay.active { display: block; }
+        .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 440px; max-width: 90vw; background-color: var(--bg-secondary); border-left: 1px solid var(--border-color); z-index: 201; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; }
+        .drawer.active { transform: translateX(0); }
+        .drawer-header { padding: 1.25rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .drawer-body { padding: 1.25rem; overflow-y: auto; flex: 1; }
+
+        /* Accordion */
+        .accordion-item { border: 1px solid var(--border-color); border-radius: 0.5rem; margin-bottom: 0.75rem; overflow: hidden; background-color: var(--bg-primary); }
+        .accordion-header { padding: 0.85rem 1rem; background-color: rgba(51, 65, 85, 0.4); cursor: pointer; font-weight: 700; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; }
+        .accordion-content { padding: 1rem; display: none; border-top: 1px solid var(--border-color); font-size: 0.875rem; color: var(--text-secondary); }
+        .accordion-item.open .accordion-content { display: block; }
+
+        /* Lock Box */
+        .hint-lock-box { background-color: rgba(15, 23, 42, 0.7); border: 1px dashed var(--border-color); border-radius: 0.5rem; padding: 1rem; text-align: center; margin-top: 0.75rem; }
+        .prompt-copy-box { background-color: var(--bg-primary); border: 1px solid var(--accent-blue); border-radius: 0.5rem; padding: 0.85rem; font-family: monospace; font-size: 0.825rem; color: var(--accent-blue); word-break: break-all; margin-top: 0.5rem; }
+
+        /* Member Logs */
+        .member-log-item { background-color: rgba(15, 23, 42, 0.5); border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.75rem; margin-bottom: 0.5rem; }
+
+        /* Modal */
+        .modal-backdrop { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.7); z-index: 300; display: none; justify-content: center; align-items: center; padding: 1rem; }
+        .modal-backdrop.active { display: flex; }
+        .modal-box { background-color: var(--bg-secondary); border: 2px solid var(--accent-red); border-radius: 0.75rem; max-width: 480px; width: 100%; padding: 1.5rem; }
+
+        /* Scores */
+        .score-card { text-align: center; padding: 1rem; background-color: var(--bg-primary); border-radius: 0.5rem; border: 1px solid var(--border-color); }
+        .grade-stamp { font-size: 3.5rem; font-weight: 900; color: var(--accent-amber); line-height: 1; margin: 0.5rem 0; }
+        .progress-bar-bg { background-color: var(--bg-primary); height: 10px; border-radius: 5px; overflow: hidden; margin-top: 0.4rem; }
+        .progress-bar-fill { background-color: var(--accent-blue); height: 100%; width: 0%; transition: width 0.6s ease; }
+
+        /* Presentation Mode */
+        body.presentation-mode .app-header, body.presentation-mode .no-print, body.presentation-mode .drawer { display: none !important; }
+        body.presentation-mode { background-color: #020617; padding: 0; }
+        body.presentation-mode .main-content { max-width: 100%; padding: 2rem 4rem; }
+        .exit-presentation-btn { position: fixed; top: 1rem; right: 1rem; z-index: 999; display: none; }
+        body.presentation-mode .exit-presentation-btn { display: flex; }
+
+        .svg-icon { width: 1.2em; height: 1.2em; vertical-align: -0.2em; fill: currentColor; }
+    </style>
+</head>
+<body>
+
+    <button class="btn btn-amber exit-presentation-btn" onclick="togglePresentationMode(false)">
+        ✕ 발표 모드 종료
+    </button>
+
+    <!-- Top App Header -->
+    <header class="app-header">
+        <div class="brand-logo">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z"/></svg>
+            <span>전략/기획 AX 시뮬레이션</span>
+        </div>
+        <div class="header-controls">
+            <span id="timer-display" class="btn btn-outline" style="display:none; font-family:monospace; color:var(--accent-amber);">
+                ⏱️ 00:00
+            </span>
+            <button class="btn btn-outline btn-sm" onclick="toggleGuideDrawer(true)">
+                💡 용어해설 & AI 가이드
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="downloadJSONState()">
+                💾 내려받기
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="triggerJSONUpload()">
+                📂 불러오기
+            </button>
+            <input type="file" id="json-file-input" style="display:none" accept=".json" onchange="handleJSONUpload(event)">
+        </div>
+    </header>
+
+    <!-- Guide Dashboard / Slide Drawer -->
+    <div class="drawer-overlay" id="drawer-overlay" onclick="toggleGuideDrawer(false)"></div>
+    <div class="drawer" id="guide-drawer">
+        <div class="drawer-header">
+            <h3 style="font-size:1.1rem; color:var(--accent-blue);">💡 활동 가이드</h3>
+            <button class="btn btn-outline btn-sm" onclick="toggleGuideDrawer(false)">닫기</button>
+        </div>
+        <div class="drawer-body">
+            
+            <!-- 1) 자동차 용어 해설집 -->
+            <div class="accordion-item open">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>📖 주요 용어 사전</span>
+                    <span>▼</span>
+                </div>
+                <div class="accordion-content">
+                    <p><strong>• 재고 회전일수:</strong> 차를 만들어 매장에 두고 손님에게 팔릴 때까지 걸리는 날짜입니다. (91일 = 차 한 대 팔리는 데 3개월이나 걸려 창고 비용이 급증하는 위기 상태)</p>
+                    <p style="margin-top:0.4rem;"><strong>• 겸영 딜러:</strong> 카리아 차만 파는 게 아니라 Ford, GM 차도 같이 파는 매장입니다. (수익이 더 잘 나는 경쟁사 차를 먼저 팔려고 함)</p>
+                    <p style="margin-top:0.4rem;"><strong>• 점유율 격차:</strong> 전체 시장에서 우리 차가 차지하는 비율과 경쟁사의 비율 차이입니다.</p>
+                </div>
+            </div>
+
+            <!-- 2) 전략기획 사고방식 안내 -->
+            <div class="accordion-item open">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>🎯 전략/기획 직무의 핵심 원리</span>
+                    <span>▼</span>
+                </div>
+                <div class="accordion-content">
+                    <p>전략기획은 <strong>"모든 것을 다 잘하겠다"</strong>는 욕심을 버리는 직무입니다.</p>
+                    <p style="margin-top:0.3rem;">예산과 자원이 한정되어 있으므로, <strong>'무엇을 포기하고 무엇에 집중할 것인가(Trade-off)'</strong>를 결단하고 팀원을 설득하는 것이 진짜 전략입니다.</p>
+                </div>
+            </div>
+
+            <!-- 3) 3단계 힌트 (한 번에 하나씩만 보세요:-)) -->
+            <div class="accordion-item open">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>🤖 힌트 및 AI 프롬프트 가이드</span>
+                    <span>▼</span>
+                </div>
+                <div class="accordion-content">
+                    <!-- 1차 힌트: 쉬운 아이디어 방향 (4R 키워드) -->
+                    <div style="margin-bottom:0.8rem;">
+                        <span style="font-weight:700; color:var(--accent-blue);">[1차 힌트 - 아이디어가 막힐 땐? (4R 관점)]</span>
+                        <p style="margin-top:0.3rem; background:rgba(56,189,248,0.1); padding:0.6rem; border-radius:0.4rem; font-size:0.825rem; line-height:1.5;">
+                            • <strong>[재배치]</strong> 추가 예산이 없다면, 잘 파는 매장/딜러에 자원을 몰아주면 어떨까?<br>
+                            • <strong>[재배정]</strong> 안 팔리는 매장의 차를 대기 손님이 많은 매장으로 옮기면 어떨까?<br>
+                            • <strong>[관계]</strong> 경쟁사 차도 파는 매장 사장님이 우리 차를 먼저 팔게 할 돈 안 드는 혜택은?<br>
+                            • <strong>[제거]</strong> 꼴찌 매장 1곳을 포기해서 아낀 시간과 비용은 어디에 쓸까?
+                        </p>
+                    </div>
+
+                    <!-- 2차 힌트: 시니어 기획자의 3대 검증 관점 -->
+                    <div style="border-top:1px solid var(--border-color); padding-top:0.8rem; margin-bottom:0.8rem;">
+                        <span style="font-weight:700; color:var(--accent-purple);">[2차 힌트 - 시니어 기획자의 3대 검증 관점]</span>
+                        <div style="margin-top:0.3rem; background:rgba(168,85,247,0.1); padding:0.6rem; border-radius:0.4rem; font-size:0.825rem; line-height:1.5;">
+                            <p style="margin-bottom:0.4rem;">아이디어를 낸 후 다음 3가지 질문으로 깊이를 더해보세요!</p>
+                            <p><strong>1. 현장 실행 가능성 (Feasibility):</strong><br>
+                            "이 아이디어를 실행할 때 공장 생산이나 본사 승인 절차(6주)에 문제는 없을까?"</p>
+                            <p style="margin-top:0.3rem;"><strong>2. 수익성 (Profitability):</strong><br>
+                            "매출(판매량)만 늘리는 게 아니라, 회사에 실제로 남는 마진(이익)이 발생하는가?"</p>
+                            <p style="margin-top:0.3rem;"><strong>3. 경쟁사 반격 (Competitor's Move):</strong><br>
+                            "우리가 이렇게 움직일 때 경쟁사(Ford, GM)는 어떻게 반격해 올까?"</p>
+                        </div>
+                    </div>
+
+                    <!-- 3차 힌트: AI 보조 프롬프트 (조건 달성 시 잠금 해제) -->
+                    <div style="border-top:1px solid var(--border-color); padding-top:0.8rem;">
+                        <span style="font-weight:700; color:var(--accent-amber);">[3차 힌트 - AI 보조 프롬프트]</span>
+                        <div id="hint-2-lock-container">
+                            <div class="hint-lock-box">
+                                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.5rem;">
+                                    🔒 팀원 각자의 판단과 근거(30자 이상)를 작성하면 잠금이 해제됩니다.
+                                </p>
+                                <button class="btn btn-outline btn-sm" onclick="scrollToReasoningInput()">팀 판단 작성하러 가기</button>
+                            </div>
+                        </div>
+                        <div id="hint-2-unlocked-container" style="display:none;">
+                            <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.4rem;">
+                                아래 프롬프트를 복사해 ChatGPT에 붙여넣으면 분석 아이디어를 바로 얻을 수 있습니다.
+                            </p>
+                            <div class="prompt-copy-box" id="hint-prompt-text">
+"너는 자동차 산업과 채널 영업 전략을 아주 쉽게 설명해 주는 친절한 수석 기획자야. 나는 자동차 산업과 데이터 분석 경험이 없는 대학 1학년 기획 지망생이야. 아래 [상황]과 [제약조건]을 바탕으로, 초보자도 바로 이해하고 제출서류에 쓸 수 있는 현실적인 아이디어 3가지를 제안해줘. [상황] - 가상 기업 '카리아 모터스'의 미국 남부 딜러망 재고 회전일수가 91일로 정체됨 (목표: 18개월 내 60일 이내 단축) - 딜러의 40%는 경쟁사(Ford, GM) 차도 같이 파는 '겸영 딜러'여서, 마진이 더 잘 남는 경쟁사 차를 먼저 팔려고 함 [제약조건] 1. 추가 마케팅 예산은 0원 (본사 예산 지원 없음) 2. 기존 딜러 계약 조건 및 본사 승인 절차(최소 6주 소요)는 임의로 바꿀 수 없음 3. 돈을 쓰는 이벤트 대신 '자원 재배분', '영업사원 비예산 인센티브', '배정 프로세스 개선' 관점에서 접근할 것 [출력 형식] 아이디어 3가지를 각각 아래 형식에 맞춰 쉽고 직관적인 언어로 작성해줘: 1. 아이디어 명칭 (쉬운 이름) 2. 핵심 내용 (2문장 이내) 3. 예산이 들지 않는 이유 및 겸영 딜러가 좋아할 포인트 (1문장)"
+                            </div>
+                            <button class="btn btn-amber btn-sm" style="margin-top:0.5rem; width:100%;" onclick="copyHintPrompt()">
+                                📋 프롬프트 복사하기
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- SCREEN 1: INTRO SCREEN -->
+        <section id="intro-screen" class="screen active">
+            <div class="card" style="text-align:center; padding: 2rem 1.5rem; background: linear-gradient(180deg, var(--bg-secondary) 0%, rgba(15,23,42,0.8) 100%);">
+                <div style="display:inline-block; background-color:rgba(56,189,248,0.15); color:var(--accent-blue); padding:0.3rem 0.8rem; border-radius:1rem; font-size:0.85rem; font-weight:700; margin-bottom:0.75rem;">
+                    전략/기획 AX 시뮬레이션
+                </div>
+                <h1 style="font-size:2rem; font-weight:900; margin-bottom:0.5rem;" id="display-game-title">
+                    전략기획실 24시: 위기의 K-Motors 프로젝트
+                </h1>
+                <p style="color:var(--text-secondary); max-width:680px; margin:0 auto 1.5rem auto; font-size:0.95rem;">
+                    자동차 지식이 없어도 괜찮습니다! 가상 기업 '카리아 모터스'의 신입 기획자가 되어, AI 조교와 함께 위기에 빠진 미국 매장을 구하는 구체적인 전략을 세워보세요.
+                </p>
+
+                <div class="kpi-container" style="justify-content:center;">
+                    <div class="kpi-badge alert">
+                        <div class="kpi-label">현재 재고 정체 (매장에 차가 안 팔림)</div>
+                        <div class="kpi-value" id="disp-kpi-current-rot">91일 쌓여있음</div>
+                        <div class="kpi-sub">목표: 60일 이내로 단축 (18개월 내)</div>
+                    </div>
+                    <div class="kpi-badge alert">
+                        <div class="kpi-label">경쟁사(Ford/GM) 대비 점유율 격차</div>
+                        <div class="kpi-value" id="disp-kpi-current-gap">22%p 뒤처짐</div>
+                        <div class="kpi-sub">목표: 10%p 이내로 격차 축소</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📖 위기 상황 쉽게 이해하기</h3>
+                    </div>
+                    <div style="font-size:0.9rem; color:var(--text-secondary); line-height:1.7;" id="disp-scenario-text">
+                        미국 남부에 진출한 카리아 모터스는 차가 팔리지 않아 매장마다 한 달에 <strong>1억 4 천만 원의 손해</strong>가 나고 있습니다.<br>
+                        더 큰 문제는 매장(딜러) 사장님들이 미국 브랜드 차(Ford, GM)도 함께 팔고 있어서, 카리아 차를 적극적으로 팔지 않는다는 점입니다.<br><br>
+                        <strong>[오늘 여러분의 미션]</strong><br>
+                        돈을 더 쓰지 않고도, 매장 사장님들이 우리 차를 먼저 팔게 만들 3가지 아이디어를 세우는 것입니다!
+                    </div>
+                </div>
+
+                <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                    <div>
+                        <div class="card-header">
+                            <h3 class="card-title">⚙️ 팀 및 진행 모드 설정</h3>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">우리 팀 이름</label>
+                            <input type="text" id="setup-team-name" class="form-control" value="기획루키 1팀">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">팀원 이름 (쉼표로 구분)</label>
+                            <input type="text" id="setup-members" class="form-control" value="김민지, 이철수, 박영희">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">제한시간 설정 (여유롭게 수행하세요)</label>
+                            <div class="radio-group">
+                                <label class="radio-label"><input type="radio" name="timer-mode" value="20" checked> 표준 모드 (20분)</label>
+                                <label class="radio-label"><input type="radio" name="timer-mode" value="35"> 여유 모드 (35분)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" style="width:100%; padding:0.8rem; font-size:1rem; justify-content:center;" onclick="startGame()">
+                        🚀 시뮬레이션 시작하기
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: GAMEPLAY SCREEN -->
+        <section id="game-screen" class="screen">
+            
+            <div class="constraint-banner">
+                <div class="constraint-title">⚠️ 전략 수립 시 꼭 지켜야 할 규칙 (제약 조건)</div>
+                <ul class="constraint-list">
+                    <li><strong>추가 마케팅 예산은 0원입니다.</strong> (본사에서 돈을 더 안 줍니다)</li>
+                    <li>매장과의 계약 조건이나 본사 승인 절차(6주 소요)는 임의로 바꿀 수 없습니다.</li>
+                    <li>40%의 매장은 경쟁사 차를 같이 팔고 있어 무리한 요구를 하면 거부합니다.</li>
+                </ul>
+            </div>
+
+            <div class="sudden-event-card" id="sudden-event-box">
+                <span class="event-badge">🚨 돌발 변수 발생</span>
+                <h3 style="font-size:1rem; color:var(--accent-amber); margin-top:0.2rem;">
+                    "본사 지시: 실적이 너무 나쁜 매장 1곳을 포기하고 남은 매장에 지원을 집중해라!"
+                </h3>
+                <p style="font-size:0.85rem; color:var(--text-secondary);">
+                    모든 매장을 다 살릴 수는 없습니다. 우리 팀은 무엇을 과감히 포기하고, 무엇을 끝까지 지킬지 결단해야 합니다.
+                </p>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">👥 팀원별 한마디 아이디어</h3>
+                            <div style="display:flex; align-items:center; gap:0.4rem;">
+                                <span class="form-label" style="margin:0;">작성자:</span>
+                                <select id="active-member-select" style="width:auto; padding:0.2rem 0.4rem;" onchange="updateMemberView()"></select>
+                            </div>
+                        </div>
+
+                        <!-- Scaffolding Glossary (4R 관점 개선 힌트 적용) -->
+                        <div class="glossary-box">
+                            <div class="glossary-title">💡 아이디어가 막힐 땐?</div>
+                            "인기 있는 SUV 차종을 먼저 매장에 보내주기", "많이 파는 영업사원에게 우선 포상하기" 같은 상식선에서 먼저 생각해보세요.
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">1) 왜 차가 안 팔리고 쌓일까요? (원인 진단)</label>
+                            <textarea id="input-cause" class="form-control" placeholder="예: 매장 사장님이 경쟁사 차를 파는 게 더 이득이라고 생각해서 카리아 차를 안 파는 것 같습니다."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">2) 돈을 쓰지 않고 차를 팔 수 있는 3가지 방안</label>
+                            <textarea id="input-strategy" class="form-control" placeholder="예: 1. 잘 파는 영업사원 우선 배정 / 2. 인기 차종 빠른 출고 지원 / 3. 안 파는 매장은 차 배정 줄이기"></textarea>
+                        </div>
+
+                        <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+                            <button class="btn btn-outline" style="flex:1;" onclick="saveCurrentMemberInput()">💾 내 아이디어 저장</button>
+                            <button class="btn btn-outline btn-sm" onclick="fillExampleData()" style="color:var(--text-muted);">✨ 작성 예시 채우기</button>
+                        </div>
+
+                        <div id="member-logs-container"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">🎯 팀의 최종 결단 (Trade-off)</h3>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" style="color:var(--accent-red);">[우리가 과감히 포기한 것] (한 문장)</label>
+                            <input type="text" id="input-abandoned" class="form-control" placeholder="예: 실적이 안 나오는 텍사스 시외 매장 1곳 지원을 포기했습니다.">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" style="color:var(--accent-emerald);">[우리가 끝까지 지킨 것] (한 문장)</label>
+                            <input type="text" id="input-preserved" class="form-control" placeholder="예: 차를 잘 파는 도심 매장 영업사원에 대한 인센티브 우선 배정은 지켰습니다.">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">위 결정을 내린 이유 (30자 이상 서술 - 작성 시 3차 AI 힌트 열림)</label>
+                            <textarea id="input-final-reasoning" class="form-control" style="min-height:100px;" placeholder="한정된 자원 안에서 목표를 달성하기 위해 왜 이 선택이 가장 현실적인지 적어주세요." oninput="checkReasoningUnlock()"></textarea>
+                            <span id="reasoning-char-count" style="font-size:0.75rem; color:var(--text-muted); float:right; margin-top:0.2rem;">0 / 30자</span>
+                        </div>
+
+                        <button class="btn btn-emerald" style="width:100%; padding:0.8rem; font-size:1rem; justify-content:center; margin-top:0.5rem;" onclick="submitFinalStrategy()">
+                            📊 제출하고 결과 확인하기
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: RESULT SCREEN -->
+        <section id="result-screen" class="screen">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h2 style="font-size:1.4rem;">📊 전략 성과 및 직무 역량 진단</h2>
+                <button class="btn btn-amber no-print" onclick="togglePresentationMode(true)">📺 발표 모드 전환</button>
+            </div>
+
+            <div class="grid-3" style="margin-bottom:1.25rem;">
+                <div class="card score-card">
+                    <div class="kpi-label">전략 사고력 등급</div>
+                    <div class="grade-stamp" id="eval-grade">A</div>
+                    <div style="font-weight:700; color:var(--accent-blue);" id="eval-title">우수한 기획 루키</div>
+                </div>
+
+                <div class="card">
+                    <div class="kpi-label">시간 관리 효율성</div>
+                    <div style="font-size:1.6rem; font-weight:800; color:var(--accent-blue);" id="eval-time-score">85점</div>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill" id="eval-time-bar"></div></div>
+                </div>
+
+                <div class="card">
+                    <div class="kpi-label">전략 키워드 활용도</div>
+                    <div style="font-size:1.6rem; font-weight:800; color:var(--accent-emerald);" id="eval-term-score">90점</div>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill" id="eval-term-bar" style="background-color:var(--accent-emerald);"></div></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">📢 우리 팀의 발표 슬라이드</h3>
+                    <span style="font-size:0.85rem; color:var(--text-muted);" id="eval-team-name">팀명: 기획루키 1팀</span>
+                </div>
+                <div class="grid-2">
+                    <div style="background-color:rgba(239, 68, 68, 0.1); border:1px solid rgba(239, 68, 68, 0.3); border-radius:0.5rem; padding:1rem;">
+                        <h4 style="color:var(--accent-red); margin-bottom:0.3rem;">❌ 우리가 포기한 것</h4>
+                        <p style="font-size:0.95rem; font-weight:600;" id="card-disp-abandoned">-</p>
+                    </div>
+                    <div style="background-color:rgba(16, 185, 129, 0.1); border:1px solid rgba(16, 185, 129, 0.3); border-radius:0.5rem; padding:1rem;">
+                        <h4 style="color:var(--accent-emerald); margin-bottom:0.3rem;">✅ 우리가 지킨 것</h4>
+                        <p style="font-size:0.95rem; font-weight:600;" id="card-disp-preserved">-</p>
+                    </div>
+                </div>
+                <div style="margin-top:1rem; padding:0.8rem; background:rgba(15,23,42,0.5); border-radius:0.5rem; border:1px solid var(--border-color);">
+                    <h4 style="font-size:0.85rem; color:var(--text-secondary);">[전략적 결단 이유]</h4>
+                    <p style="font-size:0.9rem;" id="card-disp-reasoning">-</p>
+                </div>
+            </div>
+
+            <!-- Portfolio Utility Feature (STAR Format for Resumes) -->
+            <div class="card no-print" style="border-color:var(--accent-purple);">
+                <div class="card-header">
+                    <h3 class="card-title" style="color:var(--accent-purple);">💼 자기소개서/면접 자산 (STAR 스토리라인)</h3>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:0.5rem;">
+                    오늘 체험한 내용을 실제 자소서나 면접에서 "전략적 문제해결 경험"으로 활용할 수 있도록 정리된 문장입니다.
+                </p>
+                <div class="prompt-copy-box" style="color:var(--text-primary); border-color:var(--accent-purple);" id="portfolio-star-text">
+                    "미국 자동차 딜러 재고 정체(91일) 위기 상황에서, 추가 예산이 없는 제약 조건을 극복하기 위해 매장 간 선택과 집중을 단행하고, Trade-off 관점에서 자원 배분을 최적화하는 전략을 수립했습니다."
+                </div>
+            </div>
+
+            <!-- Comprehensive Feedback AI Prompt -->
+            <div class="card no-print">
+                <div class="card-header">
+                    <h3 class="card-title">🤖 AI 조교의 심층 피드백 받기</h3>
+                </div>
+                <div class="prompt-copy-box" id="analysis-ai-prompt"></div>
+                <button class="btn btn-outline btn-sm" style="margin-top:0.5rem;" onclick="copyAnalysisPrompt()">📋 프롬프트 복사하기</button>
+            </div>
+
+            <div style="display:flex; gap:1rem; justify-content:center; margin-top:1.5rem;" class="no-print">
+                <button class="btn btn-outline" onclick="restartGame()">🔄 처음부터 다시하기</button>
+                <button class="btn btn-amber" onclick="goToDebateScreen()">🥊 현직자 AI와 끝장토론 하기</button>
+            </div>
+        </section>
+
+        <!-- SCREEN 4: DEBATE SCREEN -->
+        <section id="debate-screen" class="screen">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">🥊 현직 시니어의 피드백 받기</h3>
+                    <button class="btn btn-outline btn-sm" onclick="goToResultScreen()">← 대시보드로 돌아가기</button>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">
+                    현직자 AI에게 우리 팀의 결정을 설명하고, 실제 필드에서의 타당성을 검증받아 보세요.
+                </p>
+
+                <div id="debate-rounds-list" style="margin-bottom:1.5rem;"></div>
+
+                <div style="background-color:var(--bg-primary); padding:1rem; border-radius:0.5rem;">
+                    <div class="form-group">
+                        <label class="form-label">현직자에게 질문 또는 반박 작성</label>
+                        <textarea id="debate-student-input" class="form-control" placeholder="예: 추가 예산 없이 영업사원 인센티브만으로 딜러들의 태도를 바꿀 수 있을까요?"></textarea>
+                    </div>
+
+                    <button class="btn btn-primary" style="margin-bottom:0.8rem;" onclick="generateDebatePrompt()">⚡ 프롬프트 만들기</button>
+
+                    <div id="debate-prompt-result-box" style="display:none; margin-bottom:1rem;">
+                        <div class="prompt-copy-box" id="debate-prompt-text"></div>
+                        <button class="btn btn-amber btn-sm" style="margin-top:0.4rem;" onclick="copyDebatePrompt()">📋 프롬프트 복사</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">현직자 AI 답변 붙여넣기</label>
+                        <textarea id="debate-ai-input" class="form-control" placeholder="ChatGPT의 답변을 여기에 붙여넣으세요."></textarea>
+                    </div>
+
+                    <button class="btn btn-emerald" onclick="recordDebateRound()">💾 기록하기</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal -->
+    <div class="modal-backdrop" id="warning-modal">
+        <div class="modal-box">
+            <div style="color:var(--accent-red); font-weight:800; margin-bottom:0.5rem;">⚠️ 규칙 위반 경고</div>
+            <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:1rem;" id="warning-modal-text"></p>
+            <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="closeModal()">확인 및 수정</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State Engine
+        let gameState = {
+            gameTitle: "깃발을 꽂아라: 18개월 항법 챌린지",
+            jobLabel: "전략/기획",
+            kpiLabel: "미국 시장 딜러 재고 회전율 대비 점유율 격차",
+            kpiCurrent: "점유율 격차 22%p, 재고 회전일수 91일",
+            kpiTarget: "목표 점유율 격차 10%p 이내, 재고 회전일수 60일 이내",
+            gameScenario: "카리아 모터스 미국 남부 중형 SUV 딜러 재고 정체 위기 극복",
+            selectedPenalties: ["추가 마케팅 예산 0원", "계약 조건 및 승인 절차(6주) 변경 불가", "겸영 딜러 소극적"],
+            teamName: "기획루키 1팀",
+            members: ["김민지", "이철수", "박영희"],
+            currentMember: "김민지",
+            timerModeMinutes: 20,
+            timeLeftSeconds: 1200,
+            totalTimeSeconds: 1200,
+            timerInterval: null,
+            isTimerStarted: false,
+            memberLogs: {},
+            abandonedItem: "",
+            preservedItem: "",
+            finalReasoning: "",
+            unlockedHint2: false,
+            timeEfficiency: 0,
+            termScore: 0,
+            grade: "A",
+            debateRounds: []
+        };
+
+        const FORBIDDEN_KEYWORDS = ["예산 증액", "마케팅 예산 추가", "예산 확보", "추가 예산", "6주 미만", "계약 즉시 변경"];
+        const STRATEGY_KEYWORDS = ["재고", "회전율", "겸영", "인센티브", "프로모션", "딜러", "채널", "마진", "배분", "효율화", "트레이드오프", "포기"];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
+            updateMemberSelectOptions();
+            checkReasoningUnlock();
+        });
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startGame() {
+            const teamInput = document.getElementById('setup-team-name').value.trim();
+            const membersInput = document.getElementById('setup-members').value.trim();
+            const modeInput = document.querySelector('input[name="timer-mode"]:checked').value;
+
+            if (teamInput) gameState.teamName = teamInput;
+            if (membersInput) gameState.members = membersInput.split(',').map(m => m.trim()).filter(m => m.length > 0);
+            
+            gameState.timerModeMinutes = parseInt(modeInput);
+            gameState.totalTimeSeconds = gameState.timerModeMinutes * 60;
+            gameState.timeLeftSeconds = gameState.totalTimeSeconds;
+
+            updateMemberSelectOptions();
+            startTimer();
+            saveToLocalStorage();
+            showScreen('game-screen');
+        }
+
+        function startTimer() {
+            if (gameState.isTimerStarted) return;
+            gameState.isTimerStarted = true;
+            document.getElementById('timer-display').style.display = 'inline-flex';
+            
+            gameState.timerInterval = setInterval(() => {
+                if (gameState.timeLeftSeconds > 0) {
+                    gameState.timeLeftSeconds--;
+                    const mins = Math.floor(gameState.timeLeftSeconds / 60);
+                    const secs = gameState.timeLeftSeconds % 60;
+                    document.getElementById('timer-display').innerText = `⏱️ ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                } else {
+                    clearInterval(gameState.timerInterval);
+                }
+            }, 1000);
+        }
+
+        function updateMemberSelectOptions() {
+            const select = document.getElementById('active-member-select');
+            select.innerHTML = '';
+            gameState.members.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m; opt.innerText = m;
+                select.appendChild(opt);
+            });
+            if (gameState.members.length > 0) gameState.currentMember = gameState.members[0];
+        }
+
+        function updateMemberView() {
+            const select = document.getElementById('active-member-select');
+            gameState.currentMember = select.value;
+            const log = gameState.memberLogs[gameState.currentMember] || { cause: '', strategy: '' };
+            document.getElementById('input-cause').value = log.cause || '';
+            document.getElementById('input-strategy').value = log.strategy || '';
+        }
+
+        function fillExampleData() {
+            document.getElementById('input-cause').value = "겸영 딜러 사장님들이 마진이 더 남는 Ford 차 위주로만 손님에게 권유하고 있습니다.";
+            document.getElementById('input-strategy').value = "1. 차를 많이 파는 매장 영업사원에게 비예산 인센티브 지원\n2. 잘 팔리는 차종 우선 배정\n3. 안 팔리는 매장은 차량 배정 축소";
+        }
+
+        function saveCurrentMemberInput() {
+            const cause = document.getElementById('input-cause').value;
+            const strategy = document.getElementById('input-strategy').value;
+
+            const combined = cause + " " + strategy;
+            for (let kw of FORBIDDEN_KEYWORDS) {
+                if (combined.includes(kw)) {
+                    showWarningModal(`제약 조건 위반! [${kw}] 표현은 사용할 수 없습니다. 추가 예산 없이 실행 가능한 방안을 적어주세요.`);
+                    return;
+                }
+            }
+
+            gameState.memberLogs[gameState.currentMember] = { cause, strategy };
+            renderMemberLogs();
+            saveToLocalStorage();
+            alert(`${gameState.currentMember} 님의 의견이 기록되었습니다.`);
+        }
+
+        function renderMemberLogs() {
+            const container = document.getElementById('member-logs-container');
+            container.innerHTML = '';
+            Object.keys(gameState.memberLogs).forEach(m => {
+                const item = gameState.memberLogs[m];
+                if (!item.cause && !item.strategy) return;
+                const div = document.createElement('div');
+                div.className = 'member-log-item';
+                div.innerHTML = `
+                    <div style="font-size:0.75rem; color:var(--accent-blue); font-weight:700;">👤 ${m}</div>
+                    <p style="font-size:0.8rem;"><strong>원인:</strong> ${item.cause || '-'}</p>
+                    <p style="font-size:0.8rem;"><strong>전략:</strong> ${item.strategy || '-'}</p>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function checkReasoningUnlock() {
+            const text = document.getElementById('input-final-reasoning').value.trim();
+            document.getElementById('reasoning-char-count').innerText = `${text.length} / 30자`;
+
+            if (text.length >= 30) {
+                gameState.unlockedHint2 = true;
+                document.getElementById('hint-2-lock-container').style.display = 'none';
+                document.getElementById('hint-2-unlocked-container').style.display = 'block';
+            } else {
+                gameState.unlockedHint2 = false;
+                document.getElementById('hint-2-lock-container').style.display = 'block';
+                document.getElementById('hint-2-unlocked-container').style.display = 'none';
+            }
+        }
+
+        function scrollToReasoningInput() {
+            toggleGuideDrawer(false);
+            document.getElementById('input-final-reasoning').focus();
+        }
+
+        function submitFinalStrategy() {
+            const abandoned = document.getElementById('input-abandoned').value.trim();
+            const preserved = document.getElementById('input-preserved').value.trim();
+            const reasoning = document.getElementById('input-final-reasoning').value.trim();
+
+            if (!abandoned || !preserved || reasoning.length < 30) {
+                alert('포기한 것, 지킨 것, 그리고 30자 이상의 결단 이유를 모두 입력해 주세요.');
+                return;
+            }
+
+            gameState.abandonedItem = abandoned;
+            gameState.preservedItem = preserved;
+            gameState.finalReasoning = reasoning;
+
+            const elapsed = gameState.totalTimeSeconds - gameState.timeLeftSeconds;
+            gameState.timeEfficiency = Math.max(0, Math.min(100, Math.round(((gameState.totalTimeSeconds - elapsed) / gameState.totalTimeSeconds) * 100)));
+
+            let keywordCount = 0;
+            const combined = abandoned + " " + preserved + " " + reasoning;
+            STRATEGY_KEYWORDS.forEach(kw => { if (combined.includes(kw)) keywordCount++; });
+            gameState.termScore = Math.min(100, keywordCount * 15 + 45);
+
+            if (gameState.termScore >= 80) gameState.grade = "S";
+            else if (gameState.termScore >= 65) gameState.grade = "A";
+            else gameState.grade = "B";
+
+            saveToLocalStorage();
+            renderResultScreen();
+            showScreen('result-screen');
+        }
+
+        function renderResultScreen() {
+            document.getElementById('eval-grade').innerText = gameState.grade;
+            document.getElementById('eval-time-score').innerText = `${gameState.timeEfficiency}점`;
+            document.getElementById('eval-time-bar').style.width = `${gameState.timeEfficiency}%`;
+            document.getElementById('eval-term-score').innerText = `${gameState.termScore}점`;
+            document.getElementById('eval-term-bar').style.width = `${gameState.termScore}%`;
+            document.getElementById('eval-team-name').innerText = `팀명: ${gameState.teamName}`;
+            document.getElementById('card-disp-abandoned').innerText = gameState.abandonedItem;
+            document.getElementById('card-disp-preserved').innerText = gameState.preservedItem;
+            document.getElementById('card-disp-reasoning').innerText = gameState.finalReasoning;
+
+            document.getElementById('analysis-ai-prompt').innerText = 
+`너는 자동차 산업 전략기획 최고 전문가야. 대학교 1학년 학생들이 작성한 아래 시뮬레이션 결과에 대해 친절하고 격려하는 톤으로 심층 피드백을 줘.
+
+[팀 결단]
+- 포기한 것: ${gameState.abandonedItem}
+- 지킨 것: ${gameState.preservedItem}
+- 이유: ${gameState.finalReasoning}
+
+위 전략이 '추가 예산 없음'이라는 제약 속에서 비전공자 관점에서 얼마나 훌륭한 시도인지 상찬해주고, 실제 자동차 산업이었다면 어떤 추가 효과가 있을지 2가지로 설명해줘.`;
+        }
+
+        function goToDebateScreen() { renderDebateRounds(); showScreen('debate-screen'); }
+        function goToResultScreen() { showScreen('result-screen'); }
+
+        function generateDebatePrompt() {
+            const studentInput = document.getElementById('debate-student-input').value.trim();
+            if (!studentInput) return alert('질문 내용을 작성하세요.');
+
+            document.getElementById('debate-prompt-text').innerText = 
+`너는 자동차 회사의 시니어 기획자야. 비전공 대학생의 아래 질문에 대해 실무자 관점에서 친절하지만 날카롭게 답변해줘.
+
+학생 질문: "${studentInput}"
+답변은 2~3문장으로 쉬운 언어로 출력해줘.`;
+            document.getElementById('debate-prompt-result-box').style.display = 'block';
+        }
+
+        function recordDebateRound() {
+            const studentText = document.getElementById('debate-student-input').value.trim();
+            const aiText = document.getElementById('debate-ai-input').value.trim();
+
+            if (!studentText || !aiText) return alert('모두 입력해야 기록할 수 있습니다.');
+
+            gameState.debateRounds.push({ student: studentText, ai: aiText });
+            document.getElementById('debate-student-input').value = '';
+            document.getElementById('debate-ai-input').value = '';
+            document.getElementById('debate-prompt-result-box').style.display = 'none';
+
+            saveToLocalStorage();
+            renderDebateRounds();
+        }
+
+        function renderDebateRounds() {
+            const container = document.getElementById('debate-rounds-list');
+            container.innerHTML = '';
+            if (gameState.debateRounds.length === 0) {
+                container.innerHTML = '<p style="font-size:0.85rem; color:var(--text-muted); text-align:center;">아직 진행된 대화가 없습니다.</p>';
+                return;
+            }
+            gameState.debateRounds.forEach((round, idx) => {
+                const div = document.createElement('div');
+                div.style.marginBottom = '0.8rem';
+                div.innerHTML = `
+                    <div style="background:rgba(56,189,248,0.1); padding:0.6rem; border-radius:0.4rem; margin-bottom:0.2rem; font-size:0.85rem;">
+                        <strong>Q. 학생:</strong> ${round.student}
+                    </div>
+                    <div style="background:rgba(245,158,11,0.1); padding:0.6rem; border-radius:0.4rem; font-size:0.85rem;">
+                        <strong>A. 현직자 AI:</strong> ${round.ai}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleGuideDrawer(show) {
+            document.getElementById('guide-drawer').classList.toggle('active', show);
+            document.getElementById('drawer-overlay').classList.toggle('active', show);
+        }
+
+        function toggleAccordion(headerEl) {
+            headerEl.parentElement.classList.toggle('open');
+        }
+
+        function togglePresentationMode(enable) {
+            document.body.classList.toggle('presentation-mode', enable);
+        }
+
+        function showWarningModal(msg) {
+            document.getElementById('warning-modal-text').innerText = msg;
+            document.getElementById('warning-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('warning-modal').classList.remove('active');
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => alert('복사되었습니다.')).catch(() => {
+                const ta = document.createElement("textarea"); ta.value = text;
+                document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+                document.body.removeChild(ta); alert('복사되었습니다.');
+            });
+        }
+
+        function copyHintPrompt() { copyToClipboard(document.getElementById('hint-prompt-text').innerText); }
+        function copyAnalysisPrompt() { copyToClipboard(document.getElementById('analysis-ai-prompt').innerText); }
+        function copyDebatePrompt() { copyToClipboard(document.getElementById('debate-prompt-text').innerText); }
+
+        function downloadJSONState() {
+            const exportSchema = {
+                gameTitle: gameState.gameTitle,
+                teamConclusion: `[포기] ${gameState.abandonedItem} | [지킴] ${gameState.preservedItem} | [이유] ${gameState.finalReasoning}`,
+                selectedPenalties: gameState.selectedPenalties,
+                timeEfficiency: gameState.timeEfficiency,
+                grade: gameState.grade,
+                jobLabel: gameState.jobLabel,
+                kpiLabel: gameState.kpiLabel,
+                kpiCurrent: gameState.kpiCurrent,
+                kpiTarget: gameState.kpiTarget,
+                gameScenario: gameState.gameScenario,
+                debateRounds: gameState.debateRounds
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportSchema, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", `strategy_rookie_${gameState.teamName}.json`);
+            document.body.appendChild(a); a.click(); a.remove();
+        }
+
+        function triggerJSONUpload() { document.getElementById('json-file-input').click(); }
+        function handleJSONUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.grade) gameState.grade = imported.grade;
+                    if (imported.debateRounds) gameState.debateRounds = imported.debateRounds;
+                    saveToLocalStorage();
+                    renderResultScreen();
+                    showScreen('result-screen');
+                } catch (err) { alert('파일 형식이 올바르지 않습니다.'); }
+            };
+            reader.readAsText(file);
+        }
+
+        function saveToLocalStorage() { localStorage.setItem('karia_rookie_state', JSON.stringify(gameState)); }
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('karia_rookie_state');
+            if (saved) {
+                try { gameState = { ...gameState, ...JSON.parse(saved) }; renderMemberLogs(); } catch (e) {}
+            }
+        }
+        function restartGame() {
+            if (confirm('모든 기록을 초기화하시겠습니까?')) {
+                localStorage.removeItem('karia_rookie_state');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
